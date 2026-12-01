@@ -71,16 +71,17 @@ settings.
    chmod +x ~/.groot-installer/install-groot.desktop
    ```
 
-Verify the download with the checksums in `SHA256SUMS`:
+Verify the download with the checksum in the per-binary `.sha256` file:
 
 ```sh
 cd ~/.groot-installer
-curl -L -o SHA256SUMS https://raw.githubusercontent.com/tionghieng/groot-installer-download/main/SHA256SUMS
+curl -L -o install-groot-linux-amd64.sha256 https://raw.githubusercontent.com/tionghieng/groot-installer-download/main/install-groot-linux-amd64.sha256
 sha256sum install-groot
 ```
 
-Compare the hash it prints with the line for your build in
-`SHA256SUMS` — they must match.
+Compare the hash it prints with the hash in
+`install-groot-linux-amd64.sha256` — they must match. (For arm64, use
+`install-groot-linux-arm64.sha256`.)
 
 ## Prerequisite
 
@@ -100,8 +101,8 @@ Compare the hash it prints with the line for your build in
 
 - A Postgres database, if you want one instead of the
   built-in SQLite (which needs no setup)
-- A web search provider — SearXNG, DuckDuckGo, Tavily, or Brave
-  (Tavily and Brave need an API key). Without one, Groot can't
+- A web search provider — SearXNG, DuckDuckGo, Tavily, Brave, or DeepSeek
+  (Tavily, Brave and DeepSeek need an API key). Without one, Groot can't
   search the web
 - A Google service account, if you want Google Calendar in your
   groups — every chat already gets a built-in calendar
@@ -136,20 +137,22 @@ your chats.
 Running the installer with no flags opens a menu:
 
 - **Fresh machine:** Install Groot, or Restore backup (if a backup exists)
-- **Set up:** Update Groot and Installer, Re-configure Groot, Create backup, Remove Groot
+- **Set up:** Update Groot and Installer, Re-configure Groot, Create backup, Remove Groot, Start Groot
 
 - **Install Groot** — fresh install: the wizard checks your machine,
-  asks about the LLM, Telegram bot and optional extras, writes the
+  asks about the database, chat UI, LLM and optional extras, writes the
   settings, and starts Groot.
 - **Restore backup** — fresh machine only: restores settings and
   database from a backup, then starts Groot.
 - **Update Groot and Installer** — pick what to update: the Groot image
   (pull the latest and restart it) or this installer (a newer one replaces itself).
-- **Re-configure Groot** — settings level: change the LLM, Telegram bot,
-  database, web search or calendar in `.env`.
+- **Re-configure Groot** — settings level: change the database, chat UI,
+  LLM, service account, calendar, web search or web fetch in `.env`.
 - **Create backup** — Save Groot's settings (and optionally its
   database) into `~/.groot-installer/backup/`.
 - **Remove Groot** — uninstall: a backup is kept, so you can restore it later.
+- **Start Groot** — check if Groot is running, then start it, restart it, stop it, or view its logs.
+  Use it when you skipped starting it during setup, or stopped it.
 
 Or run it with a flag:
 
