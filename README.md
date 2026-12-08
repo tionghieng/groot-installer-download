@@ -39,10 +39,9 @@ settings.
 1. **Installer** — pick the build for your machine: most PCs and
    servers are amd64, Raspberry Pi and ARM servers are arm64.
 
-   The installer downloads into `~/.groot-installer/` — the same
-   folder where it later keeps its settings (`.env`,
-   `docker-compose.yml`). Create the folder first, then download
-   into it:
+   The installer binary downloads into `~/.groot-installer/`.
+   Groot's settings (`.env`, `docker-compose.yml`, data) live in
+   `~/.groot/`. Create the folder first, then download into it:
 
    ```sh
    # amd64 (most PCs / servers)
@@ -118,7 +117,7 @@ Configuration and settings live in different places:
 - **Configuration — in the installer.** What Groot connects to:
   your LLM provider and API key, your Telegram bot token, the
   database, web search, and Google Calendar. These are stored in
-  the `.env` file in `~/.groot-installer/`; Groot itself never
+  the `.env` file in `~/.groot/`; Groot itself never
   changes them. To change any of these — or to update, back up,
   or remove Groot — run the installer again.
 - **Settings — in Telegram.** What you tune while using Groot: in
@@ -136,31 +135,72 @@ your chats.
 
 Running the installer with no flags opens a menu:
 
-- **Fresh machine:** Install Groot, or Restore backup (if a backup exists)
-- **Set up:** Update Groot and Installer, Re-configure Groot, Create backup, Remove Groot, Start Groot
+- **Main menu:** Groot instances, Install Groot, Update Installer, Remove Installer.
+- **Instance menu:** Re-configure Groot, Run full setup, Update Groot, Remove Groot, separator, Start Groot, Stop Groot, View logs, Create backup, Restore backup, Create snapshot, Restore snapshot, Auto-snapshot (default Off).
 
 - **Install Groot** — fresh install: the wizard checks your machine,
   asks about the database, chat UI, LLM and optional extras, writes the
-  settings, and starts Groot.
-- **Restore backup** — fresh machine only: restores settings and
-  database from a backup, then starts Groot.
-- **Update Groot and Installer** — pick what to update: the Groot image
-  (pull the latest and restart it) or this installer (a newer one replaces itself).
+  settings, and starts Groot. If a backup is detected, it says so: the
+  install will not affect the backup folder.
 - **Re-configure Groot** — settings level: change the database, chat UI,
   LLM, service account, calendar, web search or web fetch in `.env`.
-- **Create backup** — Save Groot's settings (and optionally its
-  database) into `~/.groot-installer/backup/`.
-- **Remove Groot** — uninstall: a backup is kept, so you can restore it later.
-- **Start Groot** — check if Groot is running, then start it, restart it, stop it, or view its logs.
-  Use it when you skipped starting it during setup, or stopped it.
+- **Run full setup** — whole wizard, Step 0 once, saved answers as defaults.
+- **Update Groot** — pull the versioned image and restart Groot.
+- **Update Installer** — a newer installer replaces itself.
+- **Start Groot** — start with the local image, or restart and view logs when running.
+- **Stop Groot** — stop the bot. Configuration and database stay.
+- **Remove Groot** — uninstall Groot only: a backup is kept, so you can restore it later.
+  The installer binary stays. Removing the installer is a separate step.
+- **Create backup** — Save Groot's configuration (and optionally
+  its database) into `~/.groot-installer/backup/`. A Backup done
+  page confirms what was backed up.
+- **Restore backup** — restores configuration and database from a
+  backup, then asks whether to start Groot. Offered whenever a
+  backup exists, fresh or installed. The opening shows the backup
+  folder and the target folder state; if current configuration or
+  database will be replaced, it warns first. A Restore done page
+  confirms what was restored, then Groot started or Groot not
+  started confirms the start answer.
+- **Remove Installer** — remove this installer binary. Groot must be
+  removed first: total removal is 2 steps, Remove Groot, then Remove
+  Installer. A `reinstall.txt` is left behind with the command to
+  download the installer again.
 
 Or run it with a flag:
 
 ```sh
 ./install-groot --help       # show all options
 ./install-groot --dry-run    # walk through without writing anything
-./install-groot --check-only # check Docker only
-./install-groot --uninstall  # remove Groot completely
+./install-groot --check-only # check binary and Docker runtimes
+./install-groot --list-instances # list Groot instances and state
+./install-groot --instance <name> --start-groot # act on one instance
+./install-groot --version    # show the installer version and exit
+# Groot (same as the menu items):
+./install-groot --install-groot   # install Groot
+./install-groot --update-groot    # pull the versioned image and restart it
+./install-groot --remove-groot    # remove Groot (bot, local configuration, local database); installer and external Postgres database stay
+./install-groot --remove-installer  # remove this installer; only after Groot is removed
+./install-groot --start-groot     # start, restart, or view its logs
+# Backup:
+./install-groot --backup    # create a backup into ~/.groot-installer/backup/
+./install-groot --restore   # restore a backup; warns first if Groot is already installed
+# Installer:
+./install-groot --update-installer  # a newer installer replaces itself
 ```
 
-Logs: `cd ~/.groot-installer && docker compose logs -f groot`
+Instances: local binary in `~/.groot/bin/`, local Docker in
+`~/.groot/docker/`, or remote over SSH. Each instance is separate.
+Only those respective folders count as installed; files directly
+in `~/.groot/` are ignored.
+The installer records them in `~/.groot-installer/instances.json`.
+Backup and snapshot keep the latest and previous copy, with a
+`backup.json` in backup folders and `snapshot.json` in snapshot
+folders, each with SHA-256 checksums. The SQLite database sits
+under `data/` in the backup or snapshot folder, mirroring the
+runtime layout, so a manual copy also works. Auto-snapshot is off by
+default, shows a tick on the selected scope, never asks, and
+runs before a confirmed change is applied.
+
+Logs: Docker `cd ~/.groot/docker && docker compose logs -f groot`;
+binary `journalctl --user -u groot-<instance>.service` or
+`~/.groot/bin/logs/groot.log`.
