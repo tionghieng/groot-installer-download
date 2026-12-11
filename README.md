@@ -138,7 +138,8 @@ Running the installer with no flags opens a menu:
 - **Main menu:** Groot instances, Install Groot, Update Installer, Remove Installer.
 - **Instance menu:** Re-configure Groot, Run full setup, Update Groot, Remove Groot, separator, Start Groot, Stop Groot, View logs, Create backup, Restore backup, Create snapshot, Restore snapshot, Auto-snapshot (default Off).
 
-- **Install Groot** — fresh install: the wizard checks your machine,
+- **Install Groot** — fresh install: the wizard checks the target machine
+  (the remote computer in remote mode),
   asks about the database, chat UI, LLM and optional extras, writes the
   settings, and starts Groot. If a backup is detected, it says so: the
   install will not affect the backup folder.
@@ -203,4 +204,19 @@ runs before a confirmed change is applied.
 
 Logs: Docker `cd ~/.groot/docker && docker compose logs -f groot`;
 binary `journalctl --user -u groot-<instance>.service` or
-`~/.groot/bin/logs/groot.log`.
+`~/.groot/bin/logs/groot.log`. Binary log choices are
+no logs (first and default), journal, log file, or both.
+Remote install asks for the SSH login first. The remote check
+uses separate simple SSH commands, with no curl or wget on
+the target. Step 0 also checks the remote computer, not this
+machine. Runtime choices
+show Remote Binary or Remote Docker with the SSH address.
+Remote Docker checks its data folder before Compose starts
+and creates it only if missing,
+and a setup failure shows the full Docker error.
+No SSH password is stored. Opening the main menu or running
+`--list-instances` never asks for an SSH login; a remote
+instance shows Unknown state until it is selected. If a
+password is needed after selection, the installer asks on its
+own SSH password page: Enter login, Esc or Left back, Ctrl+C
+quit, and empty is a valid input. That one login is reused.
